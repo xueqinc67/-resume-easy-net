@@ -1,0 +1,2512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ezme — 划时代简历编辑器</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500;6..72,600&family=Outfit:wght@400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<!-- html2canvas -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<!-- jsPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+/* ============================================================
+   CSS CUSTOM PROPERTIES — Global Style System
+   全局联动：网页 chrome + 简历画布 同步换肤
+   ============================================================ */
+:root {
+  /* 默认：素白 */
+  --web-bg: #f4f4f2;
+  --nav-bg: rgba(255,255,255,0.90);
+  --nav-border: #e8e8e6;
+  --btn-border: #d5d5d5;
+  --btn-text: #777777;
+  --btn-hover-bg: #f0f0f0;
+  --btn-hover-text: #333333;
+  --btn-hover-border: #aaaaaa;
+  --toast-bg: #fafafa;
+  --toast-text: #333;
+  --toast-border: #e2e2e2;
+  --t-bg: #fafafa;
+  --t-text: #1a1a1a;
+  --t-text-secondary: #707070;
+  --t-text-muted: #b5b5b5;
+  --t-accent: #8c8c8c;
+  --t-accent-soft: #d8d8d8;
+  --t-line: #e2e2e2;
+  --t-line-light: #efefef;
+  --t-card: #f6f6f6;
+  --t-card-hover: #f0f0f0;
+  --t-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  --t-radius: 2px;
+  --t-line-width: 0.5px;
+  --t-line-style: solid;
+  --t-font-sans: 'Inter', 'Noto Sans SC', system-ui, sans-serif;
+  --t-font-serif: 'Newsreader', 'Noto Serif SC', Georgia, serif;
+  --t-font-display: 'Outfit', 'Inter', system-ui, sans-serif;
+  --t-font-logo: 'Outfit', system-ui, sans-serif;
+  --t-letter-spacing: -0.01em;
+  --t-section-gap: 36px;
+}
+
+/* ============================================================
+   素白 — 极致纯粹的黑白灰，极简留白，高级冷淡风
+   ============================================================ */
+[data-style="subai"] {
+  --web-bg: #f4f4f2;
+  --nav-bg: rgba(255,255,255,0.90);
+  --nav-border: #e8e8e6;
+  --btn-border: #d5d5d5;
+  --btn-text: #777777;
+  --btn-hover-bg: #f0f0f0;
+  --btn-hover-text: #333333;
+  --btn-hover-border: #aaaaaa;
+  --toast-bg: #fafafa;
+  --toast-text: #333;
+  --toast-border: #e2e2e2;
+  --t-bg: #fafafa;
+  --t-text: #1a1a1a;
+  --t-text-secondary: #707070;
+  --t-text-muted: #b5b5b5;
+  --t-accent: #8c8c8c;
+  --t-accent-soft: #d8d8d8;
+  --t-line: #e2e2e2;
+  --t-line-light: #efefef;
+  --t-card: #f6f6f6;
+  --t-card-hover: #f0f0f0;
+  --t-line-width: 0.5px;
+  --t-line-style: solid;
+  --t-font-display: 'Outfit', 'Inter', system-ui, sans-serif;
+  --t-font-logo: 'Outfit', system-ui, sans-serif;
+  --t-font-serif: 'Newsreader', 'Noto Serif SC', Georgia, serif;
+  --t-letter-spacing: -0.01em;
+}
+
+/* ============================================================
+   霜林 — 莫兰迪秋季调，冷灰蓝、燕麦色、微弱木质线条
+   ============================================================ */
+[data-style="shuanglin"] {
+  --web-bg: #efece5;
+  --nav-bg: rgba(242,239,232,0.90);
+  --nav-border: #e0dbd0;
+  --btn-border: #d5cfc3;
+  --btn-text: #8a8275;
+  --btn-hover-bg: #e8e3d9;
+  --btn-hover-text: #4a4238;
+  --btn-hover-border: #b8b0a2;
+  --toast-bg: #f5f1ea;
+  --toast-text: #4a4238;
+  --toast-border: #d5cfc3;
+  --t-bg: #faf7f2;
+  --t-text: #3d3a35;
+  --t-text-secondary: #8a8279;
+  --t-text-muted: #bfb8a8;
+  --t-accent: #8a9a9e;
+  --t-accent-soft: #cdd6d8;
+  --t-line: #e0dbd0;
+  --t-line-light: #ede8dd;
+  --t-card: #f5f1ea;
+  --t-card-hover: #efe9e0;
+  --t-line-width: 0.5px;
+  --t-line-style: solid;
+  --t-font-display: 'Outfit', 'Inter', system-ui, sans-serif;
+  --t-font-logo: 'Outfit', system-ui, sans-serif;
+  --t-font-serif: 'Newsreader', 'Noto Serif SC', Georgia, serif;
+  --t-letter-spacing: 0em;
+}
+
+/* ============================================================
+   破晓 — 现代艺术杂志感，精细双线装饰，温和米杏底蕴
+   ============================================================ */
+[data-style="poxiao"] {
+  --web-bg: #f3f0eb;
+  --nav-bg: rgba(246,243,238,0.90);
+  --nav-border: #e0d8cc;
+  --btn-border: #d8cfc3;
+  --btn-text: #9a8e7e;
+  --btn-hover-bg: #e8e0d5;
+  --btn-hover-text: #4a3f32;
+  --btn-hover-border: #b8a898;
+  --toast-bg: #f8f4ee;
+  --toast-text: #4a3f32;
+  --toast-border: #d8cfc3;
+  --t-bg: #fdfaf6;
+  --t-text: #2c2825;
+  --t-text-secondary: #8a8075;
+  --t-text-muted: #c4baae;
+  --t-accent: #b8a99a;
+  --t-accent-soft: #e0d7cc;
+  --t-line: #e8e0d5;
+  --t-line-light: #f2ebe2;
+  --t-card: #f8f4ee;
+  --t-card-hover: #f2ece4;
+  --t-line-width: 1px;
+  --t-line-style: double;
+  --t-font-display: 'Outfit', 'Inter', system-ui, sans-serif;
+  --t-font-logo: 'Outfit', system-ui, sans-serif;
+  --t-font-serif: 'Newsreader', 'Noto Serif SC', Georgia, serif;
+  --t-letter-spacing: 0.005em;
+}
+
+/* ============================================================
+   墨染 — 东方艺术极简，烟灰线条，雅致衬线/宋体标题
+   ============================================================ */
+[data-style="moran"] {
+  --web-bg: #f1f0ec;
+  --nav-bg: rgba(244,243,239,0.90);
+  --nav-border: #dcd8cf;
+  --btn-border: #d5d2c8;
+  --btn-text: #8a857a;
+  --btn-hover-bg: #e5e2d8;
+  --btn-hover-text: #3d3830;
+  --btn-hover-border: #b0aba0;
+  --toast-bg: #f5f3ef;
+  --toast-text: #3d3830;
+  --toast-border: #d5d2c8;
+  --t-bg: #faf9f6;
+  --t-text: #2a2725;
+  --t-text-secondary: #7a7670;
+  --t-text-muted: #bfbab2;
+  --t-accent: #8a8278;
+  --t-accent-soft: #d5d0c8;
+  --t-line: #e0dcd5;
+  --t-line-light: #ede9e3;
+  --t-card: #f5f3ef;
+  --t-card-hover: #efede8;
+  --t-line-width: 0.5px;
+  --t-line-style: solid;
+  --t-font-display: 'Newsreader', 'Noto Serif SC', Georgia, serif;
+  --t-font-logo: 'Newsreader', 'Noto Serif SC', Georgia, serif;
+  --t-font-serif: 'Newsreader', 'Noto Serif SC', Georgia, serif;
+  --t-letter-spacing: 0.01em;
+}
+
+/* ============================================================
+   掠影 — 几何空间错落，极细纵横网格，包豪斯现代建筑感
+   ============================================================ */
+[data-style="lueying"] {
+  --web-bg: #eeeeec;
+  --nav-bg: rgba(241,241,239,0.90);
+  --nav-border: #d5d5d2;
+  --btn-border: #c8c8c5;
+  --btn-text: #7a7a78;
+  --btn-hover-bg: #e0e0de;
+  --btn-hover-text: #2a2a2a;
+  --btn-hover-border: #9a9a98;
+  --toast-bg: #f4f4f2;
+  --toast-text: #2a2a2a;
+  --toast-border: #c8c8c5;
+  --t-bg: #fafaf8;
+  --t-text: #1d1d1d;
+  --t-text-secondary: #6e6e6c;
+  --t-text-muted: #b0b0ae;
+  --t-accent: #7a8a8a;
+  --t-accent-soft: #c8d2d2;
+  --t-line: #d5d5d0;
+  --t-line-light: #e5e5e2;
+  --t-card: #f4f4f2;
+  --t-card-hover: #eeeeec;
+  --t-line-width: 0.5px;
+  --t-line-style: solid;
+  --t-font-display: 'Outfit', 'Inter', system-ui, sans-serif;
+  --t-font-logo: 'Outfit', system-ui, sans-serif;
+  --t-font-serif: 'Newsreader', 'Noto Serif SC', Georgia, serif;
+  --t-letter-spacing: 0.025em;
+  --t-section-gap: 40px;
+  --t-radius: 0px;
+}
+
+/* ============================================================
+   云岫 — 空灵淡紫灰雾，轻盈出尘，如远山云霭
+   ============================================================ */
+[data-style="yunxiu"] {
+  --web-bg: #efedf2;
+  --nav-bg: rgba(243,241,246,0.90);
+  --nav-border: #dddae3;
+  --btn-border: #d2cfd8;
+  --btn-text: #8a8695;
+  --btn-hover-bg: #e2dfe8;
+  --btn-hover-text: #3d3845;
+  --btn-hover-border: #a8a3b2;
+  --toast-bg: #f5f4f7;
+  --toast-text: #3d3845;
+  --toast-border: #d2cfd8;
+  --t-bg: #faf9fb;
+  --t-text: #353438;
+  --t-text-secondary: #7a7780;
+  --t-text-muted: #bfbcc5;
+  --t-accent: #9a95a5;
+  --t-accent-soft: #d5d2dc;
+  --t-line: #e5e3e8;
+  --t-line-light: #f0eef3;
+  --t-card: #f5f4f7;
+  --t-card-hover: #efedf2;
+  --t-line-width: 0.5px;
+  --t-line-style: solid;
+  --t-font-display: 'Outfit', 'Inter', system-ui, sans-serif;
+  --t-font-logo: 'Outfit', system-ui, sans-serif;
+  --t-font-serif: 'Newsreader', 'Noto Serif SC', Georgia, serif;
+  --t-letter-spacing: 0.01em;
+}
+
+/* ============================================================
+   GLOBAL RESETS & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--t-font-sans);
+  background: var(--web-bg);
+  color: var(--t-text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: var(--t-letter-spacing);
+  transition: background 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+              color 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================================
+   TOP BAR
+   ============================================================ */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+  height: 56px;
+  background: var(--nav-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: var(--t-line-width) solid var(--nav-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.top-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+/* Tesla-style Logo */
+.logo {
+  font-family: var(--t-font-logo);
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--t-text);
+  user-select: none;
+  cursor: default;
+  position: relative;
+  transition: color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              font-family 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.logo .logo-accent {
+  display: inline-block;
+  position: relative;
+}
+
+.logo .logo-accent::after {
+  content: '';
+  position: absolute;
+  left: 10%;
+  bottom: 8%;
+  width: 80%;
+  height: 2px;
+  background: var(--t-accent);
+  transform: scaleX(1.3);
+}
+
+/* Template Selector */
+.template-selector {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.template-selector .tpl-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--t-text-muted);
+  margin-right: 8px;
+  transition: color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tpl-btn {
+  font-family: var(--t-font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--t-text-muted);
+  background: transparent;
+  border: none;
+  padding: 6px 12px;
+  cursor: pointer;
+  border-radius: var(--t-radius);
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+  position: relative;
+}
+
+.tpl-btn::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 12px;
+  right: 12px;
+  height: 1px;
+  background: var(--t-accent);
+  transform: scaleX(0);
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+              background 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tpl-btn:hover { color: var(--t-text); }
+
+.tpl-btn.active {
+  color: var(--t-text);
+  font-weight: 600;
+}
+
+.tpl-btn.active::after { transform: scaleX(1); }
+
+/* Top Bar Right */
+.top-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.export-btn {
+  font-family: var(--t-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--btn-text);
+  background: transparent;
+  border: 1px solid var(--btn-border);
+  padding: 7px 18px;
+  cursor: pointer;
+  border-radius: var(--t-radius);
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.export-btn:hover {
+  color: var(--btn-hover-text);
+  border-color: var(--btn-hover-border);
+  background: var(--btn-hover-bg);
+}
+
+.export-btn i { font-size: 11px; }
+
+/* ============================================================
+   MAIN CANVAS AREA
+   ============================================================ */
+.main-container {
+  width: 100%;
+  max-width: 860px;
+  padding: 40px 20px 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.resume-canvas {
+  width: 100%;
+  min-height: 1122px;
+  background: var(--t-bg);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.06), 0 0 0 var(--t-line-width) var(--t-line);
+  border-radius: 1px;
+  padding: 64px 64px 72px;
+  transition: background 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+/* ============================================================
+   RESUME HEADER
+   ============================================================ */
+.resume-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 40px;
+  position: relative;
+  min-height: 120px;
+}
+
+.header-info {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Name */
+.resume-name {
+  font-family: var(--t-font-display);
+  font-weight: 700;
+  font-size: 36px;
+  letter-spacing: 0.03em;
+  color: var(--t-text);
+  line-height: 1.15;
+  margin-bottom: 8px;
+  outline: none;
+  border: 1px solid transparent;
+  padding: 2px 4px;
+  margin-left: -4px;
+  border-radius: var(--t-radius);
+  transition: color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.2s,
+              background 0.2s;
+  cursor: text;
+  min-width: 80px;
+  display: inline-block;
+}
+
+.resume-name:focus {
+  border-color: var(--t-accent-soft);
+  background: rgba(0,0,0,0.015);
+}
+
+.resume-name:empty::before {
+  content: '你的姓名';
+  color: var(--t-text-muted);
+  font-weight: 300;
+}
+
+/* Job Intention Block */
+.job-intention {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 20px;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  background: var(--t-card);
+  border-radius: var(--t-radius);
+  border: var(--t-line-width) solid var(--t-line-light);
+  transition: background 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.job-intention-label {
+  grid-column: 1 / -1;
+  font-family: var(--t-font-sans);
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--t-text-muted);
+  margin-bottom: 2px;
+}
+
+.job-intention-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.job-intention-field .ji-key {
+  font-family: var(--t-font-sans);
+  font-weight: 500;
+  font-size: 10px;
+  color: var(--t-text-muted);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  min-width: 52px;
+}
+
+.job-intention-field .ji-value {
+  font-family: var(--t-font-sans);
+  font-weight: 500;
+  color: var(--t-text);
+  outline: none;
+  border: 1px solid transparent;
+  padding: 2px 4px;
+  border-radius: var(--t-radius);
+  transition: all 0.2s;
+  cursor: text;
+  min-width: 40px;
+  flex: 1;
+}
+
+.job-intention-field .ji-value:focus {
+  border-color: var(--t-accent-soft);
+  background: rgba(0,0,0,0.015);
+}
+
+.job-intention-field .ji-value:empty::before {
+  content: attr(data-placeholder);
+  color: var(--t-text-muted);
+}
+
+/* Education Section Items */
+.edu-item {
+  position: relative;
+  padding: 0;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.edu-item-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  gap: 16px;
+}
+
+.edu-school {
+  font-family: var(--t-font-sans);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  color: var(--t-text);
+  outline: none;
+  border: 1px solid transparent;
+  padding: 2px 4px;
+  margin-left: -4px;
+  border-radius: var(--t-radius);
+  transition: all 0.2s;
+  cursor: text;
+  min-width: 60px;
+}
+
+.edu-school:focus {
+  border-color: var(--t-accent-soft);
+  background: rgba(0,0,0,0.015);
+}
+
+.edu-school:empty::before {
+  content: '学校名称';
+  color: var(--t-text-muted);
+  font-weight: 400;
+  font-style: italic;
+}
+
+.edu-period {
+  font-family: var(--t-font-sans);
+  font-weight: 400;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--t-text-muted);
+  white-space: nowrap;
+  outline: none;
+  border: 1px solid transparent;
+  padding: 2px 4px;
+  border-radius: var(--t-radius);
+  transition: all 0.2s;
+  cursor: text;
+}
+
+.edu-period:focus {
+  border-color: var(--t-accent-soft);
+  background: rgba(0,0,0,0.015);
+}
+
+.edu-period:empty::before {
+  content: '就读时间';
+  color: var(--t-text-muted);
+  font-style: italic;
+}
+
+.edu-degree-major {
+  font-family: var(--t-font-serif);
+  font-weight: 400;
+  font-size: 13.5px;
+  letter-spacing: 0.02em;
+  color: var(--t-accent);
+  margin-bottom: 6px;
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.edu-degree {
+  outline: none;
+  border: 1px solid transparent;
+  padding: 2px 4px;
+  margin-left: -4px;
+  border-radius: var(--t-radius);
+  transition: all 0.2s;
+  cursor: text;
+}
+
+.edu-degree:focus {
+  border-color: var(--t-accent-soft);
+  background: rgba(0,0,0,0.015);
+}
+
+.edu-degree:empty::before {
+  content: '学位';
+  color: var(--t-text-muted);
+  font-style: italic;
+}
+
+.edu-major-sep {
+  color: var(--t-text-muted);
+  font-size: 11px;
+}
+
+.edu-major {
+  outline: none;
+  border: 1px solid transparent;
+  padding: 2px 4px;
+  margin-left: -4px;
+  border-radius: var(--t-radius);
+  transition: all 0.2s;
+  cursor: text;
+  flex: 1;
+}
+
+.edu-major:focus {
+  border-color: var(--t-accent-soft);
+  background: rgba(0,0,0,0.015);
+}
+
+.edu-major:empty::before {
+  content: '专业';
+  color: var(--t-text-muted);
+  font-style: italic;
+}
+
+.edu-courses {
+  font-family: var(--t-font-serif);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--t-text-secondary);
+  outline: none;
+  border: 1px solid transparent;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  border-radius: var(--t-radius);
+  transition: all 0.2s;
+  cursor: text;
+  min-height: 20px;
+}
+
+.edu-courses:focus {
+  border-color: var(--t-accent-soft);
+  background: var(--t-card);
+}
+
+.edu-courses:empty::before {
+  content: '在校学习课程…';
+  color: var(--t-text-muted);
+  font-style: italic;
+}
+
+.edu-item:hover .item-delete {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateX(0);
+}
+
+/* Personal Info Fields */
+.personal-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  align-items: center;
+}
+
+.personal-field {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--t-text-secondary);
+  position: relative;
+  transition: all 0.2s;
+}
+
+.personal-field i {
+  font-size: 10px;
+  color: var(--t-text-muted);
+  width: 14px;
+  text-align: center;
+}
+
+.personal-field .field-value {
+  outline: none;
+  border: 1px solid transparent;
+  padding: 2px 4px;
+  border-radius: var(--t-radius);
+  transition: all 0.2s;
+  cursor: text;
+  min-width: 40px;
+}
+
+.personal-field .field-value:focus {
+  border-color: var(--t-accent-soft);
+  background: rgba(0,0,0,0.015);
+}
+
+.personal-field .field-value:empty::before {
+  content: attr(data-placeholder);
+  color: var(--t-text-muted);
+}
+
+.personal-field:hover .field-delete {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.field-delete {
+  opacity: 0;
+  pointer-events: none;
+  font-size: 9px;
+  color: #c4a0a0;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-left: 2px;
+}
+
+.field-delete:hover { color: #b04040; }
+
+.add-field-btn {
+  font-family: var(--t-font-sans);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  color: var(--t-text-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--t-radius);
+  transition: all 0.3s;
+  white-space: nowrap;
+}
+
+.add-field-btn:hover {
+  color: var(--t-text-secondary);
+  background: var(--t-line-light);
+}
+
+/* Photo */
+.photo-area {
+  flex-shrink: 0;
+  position: relative;
+  user-select: none;
+}
+
+.photo-container {
+  width: 100px;
+  height: 120px;
+  border: var(--t-line-width) solid var(--t-line);
+  border-radius: var(--t-radius);
+  overflow: hidden;
+  cursor: grab;
+  position: relative;
+  background: var(--t-card);
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-container:active { cursor: grabbing; }
+
+.photo-container.has-photo { border-style: solid; }
+
+.photo-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.photo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--t-text-muted);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.photo-placeholder i { font-size: 20px; }
+
+.photo-upload-input { display: none; }
+
+.photo-actions {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+  justify-content: center;
+}
+
+.photo-action-btn {
+  font-size: 9px;
+  color: var(--t-text-muted);
+  background: transparent;
+  border: var(--t-line-width) solid var(--t-line);
+  padding: 2px 6px;
+  cursor: pointer;
+  border-radius: var(--t-radius);
+  transition: all 0.2s;
+}
+
+.photo-action-btn:hover {
+  color: var(--t-text-secondary);
+  border-color: var(--t-text-muted);
+}
+
+.photo-delete-btn {
+  font-size: 9px;
+  color: #c4a0a0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 2px 6px;
+  transition: all 0.2s;
+}
+
+.photo-delete-btn:hover { color: #b04040; }
+
+/* ============================================================
+   SUMMARY / ABOUT SECTION
+   ============================================================ */
+.summary-section {
+  margin-bottom: var(--t-section-gap);
+  position: relative;
+}
+
+.summary-text {
+  font-family: var(--t-font-serif);
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--t-text-secondary);
+  outline: none;
+  border: 1px solid transparent;
+  padding: 8px 12px;
+  margin: -8px -12px;
+  border-radius: var(--t-radius);
+  transition: color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              font-family 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.2s,
+              background 0.2s;
+  cursor: text;
+  min-height: 48px;
+}
+
+.summary-text:focus {
+  border-color: var(--t-accent-soft);
+  background: var(--t-card);
+}
+
+.summary-text:empty::before {
+  content: '在此书写你的个人概述… 讲述你的故事、设计理念、职业愿景。这是一段完全自由、不受模版束缚的自我表达。';
+  color: var(--t-text-muted);
+  font-style: italic;
+}
+
+/* ============================================================
+   RESUME SECTIONS
+   ============================================================ */
+.resume-sections {
+  display: flex;
+  flex-direction: column;
+}
+
+.resume-section {
+  margin-bottom: var(--t-section-gap);
+  position: relative;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.resume-section.drag-over {
+  opacity: 0.5;
+  transform: scale(0.98);
+}
+
+.resume-section.dragging {
+  opacity: 0.4;
+}
+
+/* Section Header */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: var(--t-line-width) var(--t-line-style) var(--t-line);
+  position: relative;
+  transition: border-color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              border-width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.section-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-title {
+  font-family: var(--t-font-display);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--t-text);
+  outline: none;
+  border: 1px solid transparent;
+  padding: 2px 4px;
+  margin-left: -4px;
+  border-radius: var(--t-radius);
+  transition: color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              font-family 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.2s,
+              background 0.2s;
+  cursor: text;
+}
+
+.section-title:focus {
+  border-color: var(--t-accent-soft);
+  background: rgba(0,0,0,0.015);
+}
+
+.section-arrows {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.resume-section:hover .section-arrows { opacity: 1; }
+
+.section-arrow-btn {
+  font-size: 10px;
+  color: var(--t-text-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 3px 5px;
+  border-radius: var(--t-radius);
+  transition: all 0.2s;
+}
+
+.section-arrow-btn:hover { color: var(--t-text); background: var(--t-line-light); }
+.section-arrow-btn:disabled { color: var(--t-line); cursor: default; }
+.section-arrow-btn:disabled:hover { background: transparent; }
+
+.section-delete-btn {
+  opacity: 0;
+  font-size: 12px;
+  color: #c4a0a0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: var(--t-radius);
+  transition: all 0.2s;
+}
+
+.resume-section:hover .section-delete-btn { opacity: 1; }
+.section-delete-btn:hover { color: #b04040; background: rgba(180,64,64,0.06); }
+
+/* Section Items */
+.section-items {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.section-item {
+  position: relative;
+  padding: 0;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.section-item:hover {
+  padding-right: 0;
+}
+
+/* Item Header: Company + Period */
+.item-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  gap: 16px;
+}
+
+.item-company {
+  font-family: var(--t-font-sans);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  color: var(--t-text);
+  outline: none;
+  border: 1px solid transparent;
+  padding: 2px 4px;
+  margin-left: -4px;
+  border-radius: var(--t-radius);
+  transition: color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.2s,
+              background 0.2s;
+  cursor: text;
+  min-width: 60px;
+}
+
+.item-company:focus {
+  border-color: var(--t-accent-soft);
+  background: rgba(0,0,0,0.015);
+}
+
+.item-company:empty::before {
+  content: '公司/机构名称';
+  color: var(--t-text-muted);
+  font-weight: 400;
+  font-style: italic;
+}
+
+.item-period {
+  font-family: var(--t-font-sans);
+  font-weight: 400;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--t-text-muted);
+  white-space: nowrap;
+  outline: none;
+  border: 1px solid transparent;
+  padding: 2px 4px;
+  border-radius: var(--t-radius);
+  transition: all 0.2s;
+  cursor: text;
+}
+
+.item-period:focus {
+  border-color: var(--t-accent-soft);
+  background: rgba(0,0,0,0.015);
+}
+
+.item-period:empty::before {
+  content: '时间范围';
+  color: var(--t-text-muted);
+  font-style: italic;
+}
+
+/* Item Role */
+.item-role {
+  font-family: var(--t-font-serif);
+  font-weight: 400;
+  font-size: 13.5px;
+  letter-spacing: 0.02em;
+  color: var(--t-accent);
+  margin-bottom: 6px;
+  outline: none;
+  border: 1px solid transparent;
+  padding: 2px 4px;
+  margin-left: -4px;
+  border-radius: var(--t-radius);
+  transition: color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              font-family 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.2s,
+              background 0.2s;
+  cursor: text;
+  display: inline-block;
+}
+
+.item-company:empty::before {
+  content: '公司/机构名称';
+  color: var(--t-text-muted);
+  font-weight: 400;
+  font-style: italic;
+}
+
+.item-role:focus {
+  border-color: var(--t-accent-soft);
+  background: rgba(0,0,0,0.015);
+}
+
+.item-role:empty::before {
+  content: '职位/角色';
+  color: var(--t-text-muted);
+  font-style: italic;
+}
+
+/* Item Description */
+.item-desc {
+  font-family: var(--t-font-serif);
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--t-text-secondary);
+  outline: none;
+  border: 1px solid transparent;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  border-radius: var(--t-radius);
+  transition: all 0.2s;
+  cursor: text;
+  min-height: 20px;
+}
+
+.item-desc:focus {
+  border-color: var(--t-accent-soft);
+  background: var(--t-card);
+}
+
+.item-desc:empty::before {
+  content: '描述你的工作内容、成就与贡献…';
+  color: var(--t-text-muted);
+  font-style: italic;
+}
+
+/* Item Delete Button */
+.item-delete {
+  position: absolute;
+  top: 0;
+  right: -32px;
+  opacity: 0;
+  pointer-events: none;
+  font-size: 13px;
+  color: #c4a0a0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: var(--t-radius);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateX(-4px);
+}
+
+.section-item:hover .item-delete {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateX(0);
+}
+
+.item-delete:hover {
+  color: #b04040;
+  background: rgba(180,64,64,0.06);
+}
+
+/* Add Item Button */
+.add-item-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--t-font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--t-text-muted);
+  background: transparent;
+  border: var(--t-line-width) dashed var(--t-line);
+  padding: 10px 16px;
+  cursor: pointer;
+  border-radius: var(--t-radius);
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  margin-top: 18px;
+  width: 100%;
+  justify-content: center;
+}
+
+.add-item-btn:hover {
+  color: var(--t-text-secondary);
+  border-color: var(--t-text-muted);
+  background: var(--t-card);
+  letter-spacing: 0.06em;
+}
+
+.add-item-btn i { font-size: 10px; transition: transform 0.3s; }
+.add-item-btn:hover i { transform: rotate(90deg); }
+
+/* Add Section Button */
+.add-section-area {
+  margin-top: 12px;
+  text-align: center;
+}
+
+.add-section-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--t-font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--t-text-muted);
+  background: transparent;
+  border: none;
+  padding: 8px 16px;
+  cursor: pointer;
+  border-radius: var(--t-radius);
+  transition: all 0.35s;
+}
+
+.add-section-btn:hover {
+  color: var(--t-text-secondary);
+  letter-spacing: 0.1em;
+}
+
+/* ============================================================
+   EDITING STATE INDICATORS
+   ============================================================ */
+[contenteditable="true"]:focus {
+  animation: focusPulse 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes focusPulse {
+  0%, 100% { border-color: var(--t-accent-soft); }
+  50% { border-color: var(--t-accent); }
+}
+
+/* ============================================================
+   DRAG INDICATORS
+   ============================================================ */
+.section-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+  cursor: grab;
+  color: var(--t-text-muted);
+  font-size: 12px;
+  margin-right: 4px;
+}
+
+.resume-section:hover .section-drag-handle { opacity: 1; }
+.section-drag-handle:active { cursor: grabbing; }
+
+/* ============================================================
+   TOAST NOTIFICATIONS
+   ============================================================ */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  font-family: var(--t-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--toast-text);
+  background: var(--toast-bg);
+  border: 1px solid var(--toast-border);
+  padding: 10px 24px;
+  border-radius: var(--t-radius);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+              background 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              color 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ============================================================
+   PRINT STYLES
+   ============================================================ */
+@media print {
+  body {
+    background: white;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .top-bar, .add-item-btn, .add-section-btn, .add-section-area,
+  .item-delete, .section-delete-btn, .section-arrows,
+  .field-delete, .add-field-btn, .photo-actions,
+  .photo-upload-input, .section-drag-handle, .toast {
+    display: none !important;
+  }
+
+  .resume-canvas {
+    box-shadow: none;
+    border: none;
+    padding: 0;
+    min-height: auto;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .main-container {
+    padding: 0;
+    max-width: 100%;
+  }
+
+  [contenteditable="true"] {
+    border-color: transparent !important;
+    background: transparent !important;
+  }
+
+  .resume-section {
+    break-inside: avoid;
+  }
+
+  .section-item, .edu-item {
+    break-inside: avoid;
+  }
+}
+
+/* ============================================================
+   EXPORT MODE (for PNG capture)
+   ============================================================ */
+.resume-canvas.exporting .item-delete,
+.resume-canvas.exporting .section-delete-btn,
+.resume-canvas.exporting .section-arrows,
+.resume-canvas.exporting .add-item-btn,
+.resume-canvas.exporting .add-section-area,
+.resume-canvas.exporting .add-section-btn,
+.resume-canvas.exporting .field-delete,
+.resume-canvas.exporting .add-field-btn,
+.resume-canvas.exporting .photo-actions,
+.resume-canvas.exporting .section-drag-handle {
+  display: none !important;
+}
+
+.resume-canvas.exporting [contenteditable="true"] {
+  border-color: transparent !important;
+  background: transparent !important;
+}
+
+.resume-canvas.exporting {
+  box-shadow: none;
+  border: none;
+}
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--t-line); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--t-text-muted); }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 900px) {
+  .resume-canvas { padding: 40px 32px 48px; }
+  .top-bar { padding: 0 16px; }
+  .template-selector .tpl-label { display: none; }
+  .tpl-btn { padding: 6px 8px; font-size: 10px; }
+  .resume-name { font-size: 28px; }
+  .resume-header { flex-direction: column !important; align-items: center !important; text-align: center !important; }
+  .personal-fields { justify-content: center; }
+  .photo-area { margin-bottom: 16px; }
+  .job-intention { grid-template-columns: 1fr; gap: 4px 12px; }
+}
+
+@media (max-width: 640px) {
+  .resume-canvas { padding: 28px 20px 36px; }
+  .top-bar { height: 48px; gap: 8px; }
+  .logo { font-size: 14px; letter-spacing: 0.15em; }
+  .export-btn { padding: 5px 10px; font-size: 10px; }
+  .export-btn span { display: none; }
+  .resume-name { font-size: 24px; }
+  .template-selector { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+</style>
+</head>
+<body data-style="subai">
+
+<!-- ============================================================
+     TOP BAR
+     ============================================================ -->
+<div class="top-bar" id="topBar">
+  <div class="top-bar-left">
+    <!-- Tesla-style Logo -->
+    <div class="logo">
+      <span class="logo-accent">E</span>zm<span class="logo-accent">e</span>
+    </div>
+
+    <!-- Template Selector -->
+    <div class="template-selector" id="templateSelector">
+      <span class="tpl-label">风格</span>
+      <button class="tpl-btn active" data-style="subai">素白</button>
+      <button class="tpl-btn" data-style="shuanglin">霜林</button>
+      <button class="tpl-btn" data-style="poxiao">破晓</button>
+      <button class="tpl-btn" data-style="moran">墨染</button>
+      <button class="tpl-btn" data-style="lueying">掠影</button>
+      <button class="tpl-btn" data-style="yunxiu">云岫</button>
+    </div>
+  </div>
+
+  <div class="top-bar-right">
+    <button class="export-btn" onclick="exportPDF()" title="导出 PDF">
+      <i class="fa-solid fa-file-pdf"></i> <span>导出 PDF</span>
+    </button>
+    <button class="export-btn" onclick="exportPNG()" title="导出图片">
+      <i class="fa-solid fa-image"></i> <span>导出 PNG</span>
+    </button>
+  </div>
+</div>
+
+<!-- ============================================================
+     MAIN CONTAINER
+     ============================================================ -->
+<div class="main-container">
+  <div class="resume-canvas" id="resumeCanvas">
+    <!-- Dynamically rendered -->
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// DATA MODEL
+// ============================================================
+const DEFAULT_DATA = {
+  personal: {
+    name: '陈逸凡',
+    photo: null,
+    photoAlign: 'right',
+    photoOffset: { x: 0, y: 0 },
+    jobIntention: {
+      position: '资深产品设计师',
+      city: '上海',
+      salary: '25K — 35K',
+      type: '全职',
+    },
+    fields: [
+      { id: 'f1', icon: 'fa-envelope', value: 'yifan.chen@email.com', placeholder: '邮箱地址' },
+      { id: 'f2', icon: 'fa-phone', value: '+86 138 0000 1234', placeholder: '电话号码' },
+      { id: 'f3', icon: 'fa-location-dot', value: '上海市', placeholder: '所在地' },
+    ],
+  },
+  summary: '拥有 8 年以上产品设计经验，专注于创造直观、人性化的数字产品。坚信简约的力量，相信精心打磨的细节能够带来卓越的用户体验。善于在美学与功能之间找到平衡，始终以深刻的用户洞察为设计锚点。曾主导多款亿级用户产品的核心体验改版。',
+  education: {
+    title: '教育经历',
+    items: [
+      {
+        id: 'edu-1',
+        school: '罗德岛设计学院',
+        period: '2014 — 2018',
+        degree: '学士学位',
+        major: '平面设计',
+        courses: '字体排印、交互设计、视觉传达、设计史、用户研究、信息架构、设计方法论',
+      },
+    ],
+  },
+  sections: [
+    {
+      id: 'sec-exp',
+      title: '工作经历',
+      items: [
+        {
+          id: 'exp-1',
+          company: 'Apple',
+          role: '资深产品设计师',
+          period: '2020 — 至今',
+          description: '主导 iOS 核心生产力功能的设计工作，与工程、产品和执行团队紧密协作，为全球数亿用户提供流畅的产品体验。主导的关键交互模式改版使用户留存率提升了 23%，获公司年度设计大奖。',
+        },
+        {
+          id: 'exp-2',
+          company: 'Tesla',
+          role: '用户体验设计师',
+          period: '2018 — 2020',
+          description: '负责车载界面组件与移动应用体验设计，聚焦驾驶安全性、操控直觉性与视觉清晰度。参与 v10 界面全面升级项目，重新定义了 Tesla 数字交互体验的核心范式。',
+        },
+      ],
+    },
+    {
+      id: 'sec-intern',
+      title: '实习经历',
+      items: [
+        {
+          id: 'intern-1',
+          company: 'Google',
+          role: '交互设计实习生',
+          period: '2017 — 2018',
+          description: '参与 Material Design 组件库的迭代优化，独立完成了 3 个核心组件的交互重设计，设计方案被纳入官方设计规范。与工程师紧密合作确保设计还原度。',
+        },
+      ],
+    },
+    {
+      id: 'sec-campus',
+      title: '在校经历',
+      items: [
+        {
+          id: 'campus-1',
+          company: '设计学院学生会',
+          role: '副主席',
+          period: '2016 — 2017',
+          description: '组织策划校级设计年展，吸引 30+ 院校参展，观展人数超 5000 人。统筹活动预算、宣传与现场执行全流程。',
+        },
+      ],
+    },
+    {
+      id: 'sec-honors',
+      title: '个人荣誉和奖项',
+      items: [
+        {
+          id: 'honor-1',
+          company: 'Red Dot Design Award',
+          role: '最佳交互设计奖',
+          period: '2022',
+          description: '凭借智能家居控制应用设计获红点设计大奖，作品在德国埃森红点博物馆展出。',
+        },
+        {
+          id: 'honor-2',
+          company: 'Apple 年度设计大奖',
+          role: '核心体验团队',
+          period: '2021',
+          description: '所在团队因 iOS 核心应用的卓越设计获公司内部年度最高设计荣誉。',
+        },
+      ],
+    },
+    {
+      id: 'sec-projects',
+      title: '个人项目',
+      items: [
+        {
+          id: 'proj-1',
+          company: 'MindSpace — 冥想与专注力应用',
+          role: '独立设计师 & 开发者',
+          period: '2022 — 至今',
+          description: '从零设计并开发的一款极简冥想应用，上线 App Store 获 4.8 星评分，累计下载 5 万+。负责全流程设计、动效实现与用户体验优化。',
+        },
+      ],
+    },
+    {
+      id: 'sec-self',
+      title: '自我总结',
+      items: [
+        {
+          id: 'self-1',
+          company: '',
+          role: '',
+          period: '',
+          description: '我是一个以用户为中心的设计实践者，深信优秀的设计诞生于对细节的极致追求与对用户的深度共情。8 年的设计生涯让我学会了在商业目标与用户体验之间寻找最优解。我享受从零到一的创造过程，也擅长在既有体系中推动渐进式的体验进化。始终保持好奇心，持续学习，追求设计的本真与力量。',
+        },
+      ],
+    },
+  ],
+};
+
+let resumeData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+let idCounter = 10;
+
+function genId() { return 'id-' + (idCounter++); }
+
+// ============================================================
+// RENDER ENGINE
+// ============================================================
+const canvas = document.getElementById('resumeCanvas');
+
+function renderAll() {
+  canvas.innerHTML = '';
+  canvas.appendChild(renderHeader());
+  canvas.appendChild(renderSummary());
+  canvas.appendChild(renderEducation());
+  canvas.appendChild(renderSections());
+  canvas.appendChild(renderAddSectionArea());
+  setupCanvasEvents();
+}
+
+// --- Header ---
+function renderHeader() {
+  const header = document.createElement('div');
+  header.className = 'resume-header';
+  header.id = 'resumeHeader';
+
+  // Info side
+  const info = document.createElement('div');
+  info.className = 'header-info';
+
+  // Name
+  const name = document.createElement('div');
+  name.className = 'resume-name';
+  name.contentEditable = 'true';
+  name.textContent = resumeData.personal.name;
+  name.dataset.field = 'personal.name';
+  info.appendChild(name);
+
+  // Job Intention Block
+  const ji = resumeData.personal.jobIntention;
+  const jobBlock = document.createElement('div');
+  jobBlock.className = 'job-intention';
+
+  const jiLabel = document.createElement('div');
+  jiLabel.className = 'job-intention-label';
+  jiLabel.textContent = '求职意向';
+  jobBlock.appendChild(jiLabel);
+
+  const jiFields = [
+    { key: '期望职位', field: 'position', placeholder: '期望职位' },
+    { key: '期望城市', field: 'city', placeholder: '期望城市' },
+    { key: '期望薪资', field: 'salary', placeholder: '期望薪资' },
+    { key: '工作性质', field: 'type', placeholder: '全职/实习' },
+  ];
+
+  jiFields.forEach(jf => {
+    const wrap = document.createElement('div');
+    wrap.className = 'job-intention-field';
+    const keyEl = document.createElement('span');
+    keyEl.className = 'ji-key';
+    keyEl.textContent = jf.key;
+    wrap.appendChild(keyEl);
+    const valEl = document.createElement('span');
+    valEl.className = 'ji-value';
+    valEl.contentEditable = 'true';
+    valEl.textContent = ji[jf.field] || '';
+    valEl.dataset.field = `personal.jobIntention.${jf.field}`;
+    valEl.dataset.placeholder = jf.placeholder;
+    wrap.appendChild(valEl);
+    jobBlock.appendChild(wrap);
+  });
+
+  info.appendChild(jobBlock);
+
+  // Personal fields
+  const fieldsWrap = document.createElement('div');
+  fieldsWrap.className = 'personal-fields';
+  resumeData.personal.fields.forEach((f, idx) => {
+    const field = renderPersonalField(f, idx);
+    fieldsWrap.appendChild(field);
+  });
+
+  // Add field button
+  const addBtn = document.createElement('button');
+  addBtn.className = 'add-field-btn';
+  addBtn.innerHTML = '+ 添加信息';
+  addBtn.onclick = () => {
+    const icons = ['fa-globe', 'fa-linkedin', 'fa-github', 'fa-twitter', 'fa-link', 'fa-calendar'];
+    const newField = {
+      id: genId(),
+      icon: icons[Math.floor(Math.random() * icons.length)],
+      value: '',
+      placeholder: '新信息',
+    };
+    resumeData.personal.fields.push(newField);
+    renderAll();
+    // Focus the new field
+    setTimeout(() => {
+      const el = document.querySelector(`[data-field-id="${newField.id}"]`);
+      if (el) { el.focus(); el.click(); }
+    }, 100);
+  };
+  fieldsWrap.appendChild(addBtn);
+
+  info.appendChild(fieldsWrap);
+
+  // Photo side
+  const photoSide = document.createElement('div');
+  photoSide.className = 'photo-area';
+  photoSide.id = 'photoArea';
+  // Alignment: left/right via flex order, center via column layout on parent
+  if (resumeData.personal.photoAlign === 'center') {
+    header.style.flexDirection = 'column';
+    header.style.alignItems = 'center';
+    header.style.textAlign = 'center';
+    photoSide.style.marginBottom = '16px';
+  }
+
+  const photoContainer = document.createElement('div');
+  photoContainer.className = 'photo-container' + (resumeData.personal.photo ? ' has-photo' : '');
+  photoContainer.id = 'photoContainer';
+
+  if (resumeData.personal.photo) {
+    const img = document.createElement('img');
+    img.src = resumeData.personal.photo;
+    img.alt = 'Photo';
+    img.draggable = false;
+    photoContainer.appendChild(img);
+  } else {
+    const placeholder = document.createElement('div');
+    placeholder.className = 'photo-placeholder';
+    placeholder.innerHTML = '<i class="fa-regular fa-user"></i><span>证件照</span>';
+    photoContainer.appendChild(placeholder);
+  }
+
+  // Apply stored offset
+  if (resumeData.personal.photoOffset.x !== 0 || resumeData.personal.photoOffset.y !== 0) {
+    photoContainer.style.transform = `translate(${resumeData.personal.photoOffset.x}px, ${resumeData.personal.photoOffset.y}px)`;
+  }
+
+  photoContainer.addEventListener('click', (e) => {
+    if (photoContainer.dataset.wasDragged === 'true') {
+      photoContainer.dataset.wasDragged = 'false';
+      return;
+    }
+    if (resumeData.personal.photo && !e.target.closest('button')) return;
+    document.getElementById('photoInput')?.click();
+  });
+
+  photoSide.appendChild(photoContainer);
+
+  // Photo actions
+  const photoActions = document.createElement('div');
+  photoActions.className = 'photo-actions';
+
+  const alignBtns = [
+    { icon: 'fa-align-left', align: 'left', title: '左对齐' },
+    { icon: 'fa-align-center', align: 'center', title: '居中' },
+    { icon: 'fa-align-right', align: 'right', title: '右对齐' },
+  ];
+  alignBtns.forEach(b => {
+    const btn = document.createElement('button');
+    btn.className = 'photo-action-btn';
+    btn.innerHTML = `<i class="fa-solid ${b.icon}"></i>`;
+    btn.title = b.title;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      resumeData.personal.photoAlign = b.align;
+      resumeData.personal.photoOffset = { x: 0, y: 0 };
+      renderAll();
+    });
+    photoActions.appendChild(btn);
+  });
+
+  if (resumeData.personal.photo) {
+    const delBtn = document.createElement('button');
+    delBtn.className = 'photo-delete-btn';
+    delBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+    delBtn.title = '删除照片';
+    delBtn.onclick = (e) => {
+      e.stopPropagation();
+      resumeData.personal.photo = null;
+      renderAll();
+    };
+    photoActions.appendChild(delBtn);
+  }
+
+  photoSide.appendChild(photoActions);
+
+  // Hidden file input
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.accept = 'image/*';
+  fileInput.id = 'photoInput';
+  fileInput.className = 'photo-upload-input';
+  fileInput.onchange = handlePhotoUpload;
+  photoSide.appendChild(fileInput);
+
+  // Determine order
+  if (resumeData.personal.photoAlign === 'left') {
+    header.appendChild(photoSide);
+    header.appendChild(info);
+  } else if (resumeData.personal.photoAlign === 'center') {
+    header.appendChild(photoSide);
+    header.appendChild(info);
+  } else {
+    header.appendChild(info);
+    header.appendChild(photoSide);
+  }
+
+  return header;
+}
+
+function renderPersonalField(f, idx) {
+  const wrap = document.createElement('div');
+  wrap.className = 'personal-field';
+
+  const icon = document.createElement('i');
+  icon.className = `fa-solid ${f.icon}`;
+  wrap.appendChild(icon);
+
+  const value = document.createElement('span');
+  value.className = 'field-value';
+  value.contentEditable = 'true';
+  value.textContent = f.value;
+  value.dataset.fieldId = f.id;
+  value.dataset.placeholder = f.placeholder;
+  wrap.appendChild(value);
+
+  const delBtn = document.createElement('span');
+  delBtn.className = 'field-delete';
+  delBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+  delBtn.onclick = () => {
+    resumeData.personal.fields.splice(idx, 1);
+    renderAll();
+  };
+  wrap.appendChild(delBtn);
+
+  return wrap;
+}
+
+// --- Education ---
+function renderEducation() {
+  const section = document.createElement('div');
+  section.className = 'resume-section';
+  section.id = 'educationSection';
+
+  // Section header
+  const header = document.createElement('div');
+  header.className = 'section-header';
+
+  const titleWrap = document.createElement('div');
+  titleWrap.className = 'section-title-wrap';
+
+  const title = document.createElement('div');
+  title.className = 'section-title';
+  title.contentEditable = 'true';
+  title.textContent = resumeData.education.title || '教育经历';
+  title.dataset.field = 'education.title';
+  titleWrap.appendChild(title);
+  header.appendChild(titleWrap);
+  section.appendChild(header);
+
+  // Education items
+  const itemsWrap = document.createElement('div');
+  itemsWrap.className = 'section-items';
+
+  (resumeData.education.items || []).forEach((item, idx) => {
+    const itemEl = document.createElement('div');
+    itemEl.className = 'edu-item';
+
+    // School + Period row
+    const itemHeader = document.createElement('div');
+    itemHeader.className = 'edu-item-header';
+
+    const school = document.createElement('div');
+    school.className = 'edu-school';
+    school.contentEditable = 'true';
+    school.textContent = item.school;
+    school.dataset.field = `education.items.${idx}.school`;
+    itemHeader.appendChild(school);
+
+    const period = document.createElement('div');
+    period.className = 'edu-period';
+    period.contentEditable = 'true';
+    period.textContent = item.period;
+    period.dataset.field = `education.items.${idx}.period`;
+    itemHeader.appendChild(period);
+    itemEl.appendChild(itemHeader);
+
+    // Degree + Major row
+    const dmRow = document.createElement('div');
+    dmRow.className = 'edu-degree-major';
+
+    const degree = document.createElement('span');
+    degree.className = 'edu-degree';
+    degree.contentEditable = 'true';
+    degree.textContent = item.degree;
+    degree.dataset.field = `education.items.${idx}.degree`;
+    dmRow.appendChild(degree);
+
+    const sep = document.createElement('span');
+    sep.className = 'edu-major-sep';
+    sep.textContent = '·';
+    dmRow.appendChild(sep);
+
+    const major = document.createElement('span');
+    major.className = 'edu-major';
+    major.contentEditable = 'true';
+    major.textContent = item.major;
+    major.dataset.field = `education.items.${idx}.major`;
+    dmRow.appendChild(major);
+    itemEl.appendChild(dmRow);
+
+    // Courses
+    const courses = document.createElement('div');
+    courses.className = 'edu-courses';
+    courses.contentEditable = 'true';
+    courses.textContent = item.courses;
+    courses.dataset.field = `education.items.${idx}.courses`;
+    itemEl.appendChild(courses);
+
+    // Delete button
+    const delBtn = document.createElement('button');
+    delBtn.className = 'item-delete';
+    delBtn.innerHTML = '🗑️';
+    delBtn.title = '删除此项';
+    delBtn.onclick = (e) => {
+      e.stopPropagation();
+      resumeData.education.items.splice(idx, 1);
+      renderAll();
+      toast('教育经历已删除');
+    };
+    itemEl.appendChild(delBtn);
+
+    itemsWrap.appendChild(itemEl);
+  });
+
+  section.appendChild(itemsWrap);
+
+  // Add button
+  const addBtn = document.createElement('button');
+  addBtn.className = 'add-item-btn';
+  addBtn.innerHTML = '<i class="fa-solid fa-plus"></i> 添加教育经历';
+  addBtn.onclick = () => {
+    const newItem = {
+      id: genId(),
+      school: '',
+      period: '',
+      degree: '',
+      major: '',
+      courses: '',
+    };
+    resumeData.education.items.push(newItem);
+    renderAll();
+    setTimeout(() => {
+      const el = document.querySelector(`[data-field="education.items.${resumeData.education.items.length - 1}.school"]`);
+      if (el) { el.focus(); el.click(); }
+    }, 100);
+  };
+  section.appendChild(addBtn);
+
+  return section;
+}
+
+// --- Summary ---
+function renderSummary() {
+  const section = document.createElement('div');
+  section.className = 'summary-section';
+
+  const text = document.createElement('div');
+  text.className = 'summary-text';
+  text.contentEditable = 'true';
+  text.textContent = resumeData.summary;
+  text.dataset.field = 'summary';
+  section.appendChild(text);
+
+  return section;
+}
+
+// --- Sections ---
+function renderSections() {
+  const wrap = document.createElement('div');
+  wrap.className = 'resume-sections';
+  wrap.id = 'resumeSections';
+
+  resumeData.sections.forEach((sec, secIdx) => {
+    const section = renderSection(sec, secIdx);
+    wrap.appendChild(section);
+  });
+
+  return wrap;
+}
+
+function renderSection(sec, secIdx) {
+  const section = document.createElement('div');
+  section.className = 'resume-section';
+  section.draggable = true;
+  section.dataset.sectionIndex = secIdx;
+
+  // Drag events
+  section.addEventListener('dragstart', handleSectionDragStart);
+  section.addEventListener('dragover', handleSectionDragOver);
+  section.addEventListener('dragleave', handleSectionDragLeave);
+  section.addEventListener('drop', handleSectionDrop);
+  section.addEventListener('dragend', handleSectionDragEnd);
+
+  // Section header
+  const header = document.createElement('div');
+  header.className = 'section-header';
+
+  const titleWrap = document.createElement('div');
+  titleWrap.className = 'section-title-wrap';
+
+  // Drag handle
+  const dragHandle = document.createElement('span');
+  dragHandle.className = 'section-drag-handle';
+  dragHandle.innerHTML = '<i class="fa-solid fa-grip-vertical"></i>';
+  titleWrap.appendChild(dragHandle);
+
+  // Title
+  const title = document.createElement('div');
+  title.className = 'section-title';
+  title.contentEditable = 'true';
+  title.textContent = sec.title;
+  title.dataset.field = `sections.${secIdx}.title`;
+  titleWrap.appendChild(title);
+
+  // Up/down arrows
+  const arrows = document.createElement('div');
+  arrows.className = 'section-arrows';
+  const upBtn = document.createElement('button');
+  upBtn.className = 'section-arrow-btn';
+  upBtn.innerHTML = '<i class="fa-solid fa-chevron-up"></i>';
+  upBtn.disabled = secIdx === 0;
+  upBtn.onclick = (e) => { e.stopPropagation(); moveSection(secIdx, -1); };
+  arrows.appendChild(upBtn);
+
+  const downBtn = document.createElement('button');
+  downBtn.className = 'section-arrow-btn';
+  downBtn.innerHTML = '<i class="fa-solid fa-chevron-down"></i>';
+  downBtn.disabled = secIdx === resumeData.sections.length - 1;
+  downBtn.onclick = (e) => { e.stopPropagation(); moveSection(secIdx, 1); };
+  arrows.appendChild(downBtn);
+
+  titleWrap.appendChild(arrows);
+  header.appendChild(titleWrap);
+
+  // Delete section
+  const delBtn = document.createElement('button');
+  delBtn.className = 'section-delete-btn';
+  delBtn.innerHTML = '🗑️';
+  delBtn.title = '删除此模块';
+  delBtn.onclick = () => {
+    resumeData.sections.splice(secIdx, 1);
+    renderAll();
+    toast('模块已删除');
+  };
+  header.appendChild(delBtn);
+
+  section.appendChild(header);
+
+  // Items
+  const itemsWrap = document.createElement('div');
+  itemsWrap.className = 'section-items';
+
+  sec.items.forEach((item, itemIdx) => {
+    const itemEl = renderItem(item, secIdx, itemIdx);
+    itemsWrap.appendChild(itemEl);
+  });
+
+  section.appendChild(itemsWrap);
+
+  // Add item button
+  const addBtn = document.createElement('button');
+  addBtn.className = 'add-item-btn';
+  addBtn.innerHTML = '<i class="fa-solid fa-plus"></i> 添加新项目';
+  addBtn.onclick = () => {
+    const newItem = {
+      id: genId(),
+      company: '',
+      role: '',
+      period: '',
+      description: '',
+    };
+    sec.items.push(newItem);
+    renderAll();
+    setTimeout(() => {
+      const el = document.querySelector(`[data-field="sections.${secIdx}.items.${sec.items.length - 1}.company"]`);
+      if (el) { el.focus(); el.click(); }
+    }, 100);
+  };
+  section.appendChild(addBtn);
+
+  return section;
+}
+
+function renderItem(item, secIdx, itemIdx) {
+  const wrap = document.createElement('div');
+  wrap.className = 'section-item';
+
+  // Company + Period row
+  const header = document.createElement('div');
+  header.className = 'item-header';
+
+  const company = document.createElement('div');
+  company.className = 'item-company';
+  company.contentEditable = 'true';
+  company.textContent = item.company;
+  company.dataset.field = `sections.${secIdx}.items.${itemIdx}.company`;
+  header.appendChild(company);
+
+  const period = document.createElement('div');
+  period.className = 'item-period';
+  period.contentEditable = 'true';
+  period.textContent = item.period;
+  period.dataset.field = `sections.${secIdx}.items.${itemIdx}.period`;
+  header.appendChild(period);
+
+  wrap.appendChild(header);
+
+  // Role
+  const role = document.createElement('div');
+  role.className = 'item-role';
+  role.contentEditable = 'true';
+  role.textContent = item.role;
+  role.dataset.field = `sections.${secIdx}.items.${itemIdx}.role`;
+  wrap.appendChild(role);
+
+  // Description
+  const desc = document.createElement('div');
+  desc.className = 'item-desc';
+  desc.contentEditable = 'true';
+  desc.textContent = item.description;
+  desc.dataset.field = `sections.${secIdx}.items.${itemIdx}.description`;
+  wrap.appendChild(desc);
+
+  // Delete button
+  const delBtn = document.createElement('button');
+  delBtn.className = 'item-delete';
+  delBtn.innerHTML = '🗑️';
+  delBtn.title = '删除此项';
+  delBtn.onclick = (e) => {
+    e.stopPropagation();
+    resumeData.sections[secIdx].items.splice(itemIdx, 1);
+    renderAll();
+    toast('项目已删除');
+  };
+  wrap.appendChild(delBtn);
+
+  return wrap;
+}
+
+function renderAddSectionArea() {
+  const area = document.createElement('div');
+  area.className = 'add-section-area';
+
+  const btn = document.createElement('button');
+  btn.className = 'add-section-btn';
+  btn.innerHTML = '+ 添加新模块';
+  btn.onclick = () => {
+    const newSec = {
+      id: genId(),
+      title: '新模块',
+      items: [{ id: genId(), company: '', role: '', period: '', description: '' }],
+    };
+    resumeData.sections.push(newSec);
+    renderAll();
+    setTimeout(() => {
+      const el = document.querySelector(`[data-field="sections.${resumeData.sections.length - 1}.title"]`);
+      if (el) { el.focus(); el.click(); }
+    }, 100);
+  };
+  area.appendChild(btn);
+
+  return area;
+}
+
+// ============================================================
+// EVENT HANDLING
+// ============================================================
+function setupCanvasEvents() {
+  // Handle contenteditable changes
+  canvas.querySelectorAll('[contenteditable="true"]').forEach(el => {
+    el.addEventListener('blur', handleFieldBlur);
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        // Single-line fields → blur on Enter; multiline (summary, description, courses) → allow newline
+        const field = el.dataset.field || '';
+        const isSingleLine = !!el.dataset.fieldId
+          || field.includes('.name')
+          || field.includes('.company')
+          || field.includes('.role')
+          || field.includes('.period')
+          || field.includes('.title')
+          || field.includes('.school')
+          || field.includes('.degree')
+          || field.includes('.major')
+          || field.includes('jobIntention');
+        if (isSingleLine) {
+          e.preventDefault();
+          el.blur();
+        }
+      }
+    });
+  });
+}
+
+function handleFieldBlur(e) {
+  const field = e.target.dataset.field;
+  const fieldId = e.target.dataset.fieldId;
+  const newValue = e.target.textContent.trim();
+
+  if (fieldId) {
+    // Personal field
+    const f = resumeData.personal.fields.find(ff => ff.id === fieldId);
+    if (f) f.value = newValue;
+    return;
+  }
+
+  if (!field) return;
+
+  setNestedValue(resumeData, field, newValue);
+}
+
+function setNestedValue(obj, path, value) {
+  const parts = path.split('.');
+  let current = obj;
+  for (let i = 0; i < parts.length - 1; i++) {
+    const part = parts[i];
+    // Handle array indices like sections.0.items.1
+    if (/^\d+$/.test(parts[i + 1])) {
+      current = current[part][parseInt(parts[i + 1])];
+      i++;
+    } else {
+      current = current[part];
+    }
+  }
+  const lastPart = parts[parts.length - 1];
+  current[lastPart] = value;
+}
+
+// --- Section Drag & Drop ---
+let draggedSectionIndex = null;
+
+function handleSectionDragStart(e) {
+  draggedSectionIndex = parseInt(e.currentTarget.dataset.sectionIndex);
+  e.currentTarget.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+  e.dataTransfer.setData('text/plain', draggedSectionIndex);
+}
+
+function handleSectionDragOver(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  e.currentTarget.classList.add('drag-over');
+}
+
+function handleSectionDragLeave(e) {
+  e.currentTarget.classList.remove('drag-over');
+}
+
+function handleSectionDrop(e) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  const targetIndex = parseInt(e.currentTarget.dataset.sectionIndex);
+  if (draggedSectionIndex !== null && draggedSectionIndex !== targetIndex) {
+    const [moved] = resumeData.sections.splice(draggedSectionIndex, 1);
+    resumeData.sections.splice(targetIndex, 0, moved);
+    renderAll();
+    toast('模块已移动');
+  }
+  draggedSectionIndex = null;
+}
+
+function handleSectionDragEnd(e) {
+  e.currentTarget.classList.remove('dragging');
+  document.querySelectorAll('.resume-section').forEach(s => s.classList.remove('drag-over'));
+  draggedSectionIndex = null;
+}
+
+function moveSection(index, direction) {
+  const newIndex = index + direction;
+  if (newIndex < 0 || newIndex >= resumeData.sections.length) return;
+  const [moved] = resumeData.sections.splice(index, 1);
+  resumeData.sections.splice(newIndex, 0, moved);
+  renderAll();
+}
+
+// --- Photo Handling ---
+function handlePhotoUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    resumeData.personal.photo = ev.target.result;
+    renderAll();
+    toast('照片已更新');
+  };
+  reader.readAsDataURL(file);
+}
+
+// --- Photo Drag ---
+let isDraggingPhoto = false;
+let photoDragStart = { x: 0, y: 0 };
+let photoDragDistance = 0;
+
+document.addEventListener('mousedown', (e) => {
+  const container = e.target.closest('#photoContainer');
+  if (!container) return;
+  if (!resumeData.personal.photo) return;
+  if (e.target.closest('button')) return;
+
+  isDraggingPhoto = true;
+  photoDragDistance = 0;
+  photoDragStart = {
+    x: e.clientX - resumeData.personal.photoOffset.x,
+    y: e.clientY - resumeData.personal.photoOffset.y,
+  };
+  container.style.cursor = 'grabbing';
+  container.dataset.wasDragged = 'false';
+  e.preventDefault();
+});
+
+document.addEventListener('mousemove', (e) => {
+  if (!isDraggingPhoto) return;
+  const container = document.getElementById('photoContainer');
+  if (!container) return;
+
+  const newX = e.clientX - photoDragStart.x;
+  const newY = e.clientY - photoDragStart.y;
+  photoDragDistance += Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0);
+
+  if (photoDragDistance > 5) {
+    container.dataset.wasDragged = 'true';
+  }
+
+  resumeData.personal.photoOffset = { x: newX, y: newY };
+  container.style.transform = `translate(${newX}px, ${newY}px)`;
+});
+
+document.addEventListener('mouseup', () => {
+  if (!isDraggingPhoto) return;
+  isDraggingPhoto = false;
+  const container = document.getElementById('photoContainer');
+  if (container) {
+    container.style.cursor = resumeData.personal.photo ? 'grab' : 'pointer';
+  }
+});
+
+// ============================================================
+// STYLE SWITCHING — 全局联动换肤
+// ============================================================
+document.getElementById('templateSelector').addEventListener('click', (e) => {
+  const btn = e.target.closest('.tpl-btn');
+  if (!btn) return;
+
+  const style = btn.dataset.style;
+  document.body.dataset.style = style;
+
+  // Update active button
+  document.querySelectorAll('.tpl-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  toast(`风格：${btn.textContent}`);
+});
+
+// ============================================================
+// EXPORT FUNCTIONS
+// ============================================================
+async function exportPDF() {
+  toast('正在生成 PDF…');
+  canvas.classList.add('exporting');
+
+  // Delay to let CSS apply
+  await new Promise(r => setTimeout(r, 200));
+
+  try {
+    const result = await html2canvas(canvas, {
+      backgroundColor: getComputedStyle(canvas).backgroundColor || '#ffffff',
+      scale: 2,
+      useCORS: true,
+      logging: false,
+    });
+
+    const imgData = result.toDataURL('image/png');
+
+    // jsPDF 2.x UMD: window.jspdf.jsPDF or window.jspdf
+    const JsPDF = (window.jspdf && window.jspdf.jsPDF) || window.jspdf || window.jsPDF;
+    if (!JsPDF) {
+      throw new Error('jsPDF library not loaded');
+    }
+
+    // A4 proportions: 210mm × 297mm
+    const pdf = new JsPDF('p', 'mm', 'a4');
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const margin = 0;
+
+    const imgWidth = pageWidth - margin * 2;
+    const imgHeight = (result.height * imgWidth) / result.width;
+
+    let heightLeft = imgHeight;
+    let position = margin;
+
+    pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight);
+    heightLeft -= (pageHeight - margin);
+
+    // Multi-page support
+    while (heightLeft > 0) {
+      position = -(imgHeight - heightLeft) + margin;
+      pdf.addPage();
+      pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight);
+      heightLeft -= (pageHeight - margin);
+    }
+
+    pdf.save(`Ezme-Resume-${new Date().toISOString().slice(0, 10)}.pdf`);
+    toast('PDF 导出成功 ✓');
+  } catch (err) {
+    console.error('PDF export failed:', err);
+    toast('导出失败，请确认网络连接后重试');
+  }
+
+  canvas.classList.remove('exporting');
+}
+
+async function exportPNG() {
+  toast('正在生成图片…');
+
+  canvas.classList.add('exporting');
+
+  // Small delay to let CSS apply
+  await new Promise(r => setTimeout(r, 200));
+
+  try {
+    const html2canvas = window.html2canvas;
+    const result = await html2canvas(canvas, {
+      backgroundColor: getComputedStyle(canvas).backgroundColor || '#ffffff',
+      scale: 2,
+      useCORS: true,
+      logging: false,
+    });
+
+    // Trigger download
+    const link = document.createElement('a');
+    link.download = `resume-${new Date().toISOString().slice(0, 10)}.png`;
+    link.href = result.toDataURL('image/png');
+    link.click();
+
+    toast('PNG 导出成功 ✓');
+  } catch (err) {
+    console.error('PNG export failed:', err);
+    toast('导出失败，请重试');
+  }
+
+  canvas.classList.remove('exporting');
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+let toastTimer;
+function toast(message) {
+  const el = document.getElementById('toast');
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.classList.remove('show');
+  }, 2000);
+}
+
+// ============================================================
+// KEYBOARD SHORTCUTS
+// ============================================================
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
+    e.preventDefault();
+    exportPDF();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+    e.preventDefault();
+    exportPNG();
+  }
+});
+
+// ============================================================
+// INIT
+// ============================================================
+renderAll();
+
+console.log('%c Ezme %c 划时代简历编辑器已就绪 ',
+  'font-family: Outfit, sans-serif; font-weight: 800; font-size: 20px; letter-spacing: 0.2em; color: #2c2c2b;',
+  'font-family: Inter, sans-serif; font-size: 11px; color: #8c9598;');
+console.log('%c 点击任意文字直接编辑 | 悬停显示删除 | 拖拽模块排序 | Ctrl+P 导出 PDF | Ctrl+S 导出 PNG',
+  'font-family: Inter, sans-serif; font-size: 10px; color: #b0ada8;');
+</script>
+</body>
+</html>
